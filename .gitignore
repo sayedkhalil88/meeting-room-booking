@@ -1,0 +1,22 @@
+# Spec-kit & AI agent local files (won't be pushed to GitHub)
+.specify/
+.agent/
+specs/
+
+# .NET
+bin/
+obj/
+*.db
+*.db-shm
+*.db-wal
+.vs/
+
+# Angular / Node
+node_modules/
+dist/
+.angular/
+
+# OS & Env
+.DS_Store
+Thumbs.db
+.env
