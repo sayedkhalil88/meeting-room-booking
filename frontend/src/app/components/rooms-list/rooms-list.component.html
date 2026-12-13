@@ -1,0 +1,45 @@
+<section>
+  <div class="page-header">
+    <div>
+      <h1>Meeting Rooms</h1>
+      <p class="muted">Select a room to view its daily schedule or create a booking.</p>
+    </div>
+  </div>
+
+  @if (isLoading) {
+    <div class="loading-state" role="status">Loading meeting rooms...</div>
+  } @else if (errorMessage) {
+    <div class="alert alert-error" role="alert">
+      <p class="error-text">{{ errorMessage }}</p>
+      <button type="button" class="btn btn-secondary" (click)="loadRooms()">Retry</button>
+    </div>
+  } @else if (rooms.length === 0) {
+    <div class="empty-state">No meeting rooms available.</div>
+  } @else {
+    <div class="rooms-grid">
+      @for (room of rooms; track room.id) {
+        <article class="card room-card">
+          <div class="room-card-header">
+            <h2>{{ room.name }}</h2>
+            <span class="badge">Floor {{ room.floor }}</span>
+          </div>
+
+          <dl class="room-meta">
+            <div>
+              <dt>Capacity</dt>
+              <dd>{{ room.capacity }} {{ room.capacity === 1 ? 'person' : 'people' }}</dd>
+            </div>
+            <div>
+              <dt>Floor</dt>
+              <dd>Floor {{ room.floor }}</dd>
+            </div>
+          </dl>
+
+          <a class="btn btn-primary room-action" [routerLink]="['/rooms', room.id]">
+            View Schedule &amp; Book
+          </a>
+        </article>
+      }
+    </div>
+  }
+</section>

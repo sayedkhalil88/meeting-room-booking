@@ -1,0 +1,159 @@
+<section>
+  <div class="page-header">
+    <div>
+      <a routerLink="/rooms" class="back-link">&larr; All Rooms</a>
+      <h1>
+        @if (selectedRoom) {
+          {{ selectedRoom.name }}
+        } @else {
+          Room Schedule
+        }
+      </h1>
+      @if (selectedRoom) {
+        <p class="muted room-subtitle">
+          Floor {{ selectedRoom.floor }} &middot; Capacity {{ selectedRoom.capacity }}
+          {{ selectedRoom.capacity === 1 ? 'person' : 'people' }}
+        </p>
+      }
+    </div>
+
+    <div class="controls">
+      @if (rooms.length > 0) {
+        <div class="control-field">
+          <label for="room-switcher">Room</label>
+          <select
+            id="room-switcher"
+            class="form-control"
+            [value]="roomId"
+            (change)="onRoomChange($event)"
+          >
+            @for (room of rooms; track room.id) {
+              <option [value]="room.id" [selected]="room.id === roomId">
+                {{ room.name }} (Floor {{ room.floor }}, Cap. {{ room.capacity }})
+              </option>
+            }
+          </select>
+        </div>
+      }
+
+      <div class="control-field">
+        <label for="schedule-date">Date</label>
+        <input
+          id="schedule-date"
+          type="date"
+          class="form-control"
+          [value]="selectedDate"
+          (change)="onDateChange($event)"
+        />
+      </div>
+    </div>
+  </div>
+
+  <div class="schedule-layout">
+    <div class="schedule-column">
+      <div class="card">
+        <div class="section-header">
+          <h2>Bookings for {{ selectedDate }}</h2>
+          <button
+            type="button"
+            class="btn btn-secondary btn-sm"
+            (click)="loadBookings()"
+            [disabled]="isLoadingBookings"
+          >
+            Refresh
+          </button>
+        </div>
+
+        @if (isLoadingBookings) {
+          <div class="loading-state" role="status">Loading schedule...</div>
+        } @else if (bookingsError) {
+          <div class="alert alert-error" role="alert">{{ bookingsError }}</div>
+        } @else if (bookings.length === 0) {
+          <div class="empty-state">
+            No bookings scheduled for this room on {{ selectedDate }}.
+          </div>
+        } @else {
+          <ul class="bookings-list">
+            @for (booking of bookings; track booking.id) {
+              <li class="booking-item">
+                <div class="booking-info">
+                  <span class="booking-time">
+                    {{ formatTime(booking.startTime) }} &ndash; {{ formatTime(booking.endTime) }}
+                  </span>
+                  <strong class="booking-title">{{ booking.title }}</strong>
+                  <span class="muted booking-by">Booked by {{ booking.bookedBy }}</span>
+                </div>
+
+                <button
+                  type="button"
+                  class="btn btn-danger-outline btn-sm"
+                  (click)="requestCancel(booking)"
+                >
+                  Cancel
+                </button>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </div>
+
+    <div class="form-column">
+      @if (roomId > 0) {
+        <app-booking-form
+          [roomId]="roomId"
+          [selectedDate]="selectedDate"
+          (bookingCreated)="onBookingCreated($event)"
+        />
+      }
+    </div>
+  </div>
+</section>
+
+@if (bookingPendingCancel) {
+  <div class="modal-backdrop" (click)="dismissCancel()">
+    <div
+      class="modal-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cancel-dialog-title"
+      (click)="$event.stopPropagation()"
+    >
+      <h3 id="cancel-dialog-title">Cancel Booking?</h3>
+      <p>
+        Are you sure you want to cancel
+        <strong>{{ bookingPendingCancel.title }}</strong>
+        ({{ formatTime(bookingPendingCancel.startTime) }} &ndash;
+        {{ formatTime(bookingPendingCancel.endTime) }}, booked by
+        {{ bookingPendingCancel.bookedBy }})?
+      </p>
+
+      @if (cancelError) {
+        <div class="alert alert-error" role="alert">{{ cancelError }}</div>
+      }
+
+      <div class="modal-actions">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          (click)="dismissCancel()"
+          [disabled]="isCancelling"
+        >
+          Keep Booking
+        </button>
+        <button
+          type="button"
+          class="btn btn-danger"
+          (click)="confirmCancel()"
+          [disabled]="isCancelling"
+        >
+          @if (isCancelling) {
+            Cancelling...
+          } @else {
+            Confirm Cancel
+          }
+        </button>
+      </div>
+    </div>
+  </div>
+}

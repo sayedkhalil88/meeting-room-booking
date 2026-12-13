@@ -1,0 +1,84 @@
+<div class="card">
+  <h2 class="form-title">Book This Room</h2>
+  <p class="muted form-hint">Working hours: 08:00–20:00 (same day, up to 4 hours).</p>
+
+  @if (apiError) {
+    <div class="alert alert-error" role="alert">{{ apiError }}</div>
+  }
+
+  @if (successMessage) {
+    <div class="alert alert-success" role="status">{{ successMessage }}</div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+    <div class="form-group">
+      <label for="booking-title">Meeting Title</label>
+      <input
+        id="booking-title"
+        type="text"
+        class="form-control"
+        formControlName="title"
+        placeholder="e.g. Sprint Planning"
+      />
+      @if (form.get('title')?.touched && form.get('title')?.hasError('required')) {
+        <span class="field-error">Title is required.</span>
+      } @else if (form.get('title')?.touched && form.get('title')?.hasError('maxlength')) {
+        <span class="field-error">Title must not exceed 200 characters.</span>
+      }
+    </div>
+
+    <div class="form-group">
+      <label for="booking-by">Booked By (Name or Email)</label>
+      <input
+        id="booking-by"
+        type="text"
+        class="form-control"
+        formControlName="bookedBy"
+        placeholder="e.g. alex@company.com"
+      />
+      @if (form.get('bookedBy')?.touched && form.get('bookedBy')?.hasError('required')) {
+        <span class="field-error">Booked by (name or email) is required.</span>
+      } @else if (form.get('bookedBy')?.touched && form.get('bookedBy')?.hasError('maxlength')) {
+        <span class="field-error">Booked by must not exceed 150 characters.</span>
+      }
+    </div>
+
+    <div class="form-group">
+      <label for="booking-date">Date</label>
+      <input id="booking-date" type="date" class="form-control" formControlName="date" />
+      @if (form.get('date')?.touched && form.get('date')?.hasError('required')) {
+        <span class="field-error">Date is required.</span>
+      }
+    </div>
+
+    <div class="time-row">
+      <div class="form-group">
+        <label for="booking-start">Start Time</label>
+        <input id="booking-start" type="time" class="form-control" formControlName="startTime" />
+        @if (form.get('startTime')?.touched && form.get('startTime')?.hasError('required')) {
+          <span class="field-error">Start time is required.</span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="booking-end">End Time</label>
+        <input id="booking-end" type="time" class="form-control" formControlName="endTime" />
+        @if (form.get('endTime')?.touched && form.get('endTime')?.hasError('required')) {
+          <span class="field-error">End time is required.</span>
+        }
+      </div>
+    </div>
+
+    @if (timeSlotError) {
+      <div class="field-error time-slot-error" role="alert">{{ timeSlotError }}</div>
+    }
+
+    <button type="submit" class="btn btn-primary submit-btn" [disabled]="isSubmitting">
+      @if (isSubmitting) {
+        Creating Booking...
+      } @else {
+        Create Booking
+      }
+    </button>
+  </form>
+</div>
