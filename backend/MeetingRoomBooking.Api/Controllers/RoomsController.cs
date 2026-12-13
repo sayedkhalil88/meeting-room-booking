@@ -36,4 +36,28 @@ public class RoomsController : ControllerBase
         var result = await _roomService.GetRoomBookingsAsync(id, date, cancellationToken);
         return result.ToActionResult();
     }
+
+    [HttpGet("available")]
+    [ProducesResponseType(typeof(IReadOnlyList<RoomDto>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ErrorResponse), StatusCodes.Status400BadRequest)]
+    public async Task<IActionResult> GetAvailable(
+        [FromQuery] DateTime? startTime,
+        [FromQuery] DateTime? endTime,
+        [FromQuery] int minCapacity = 1,
+        CancellationToken cancellationToken = default)
+    {
+        if (!startTime.HasValue || !endTime.HasValue)
+        {
+            return Result.Validation("Query parameters 'startTime' and 'endTime' are required.")
+                .ToErrorActionResult();
+        }
+
+        var result = await _roomService.GetAvailableRoomsAsync(
+            startTime.Value,
+            endTime.Value,
+            minCapacity,
+            cancellationToken);
+
+        return result.ToActionResult();
+    }
 }

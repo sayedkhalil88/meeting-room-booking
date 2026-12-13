@@ -11,11 +11,13 @@ public class RoomService : IRoomService
 {
     private readonly AppDbContext _dbContext;
     private readonly IMapper _mapper;
+    private readonly BookingTimeValidator _timeValidator;
 
-    public RoomService(AppDbContext dbContext, IMapper mapper)
+    public RoomService(AppDbContext dbContext, IMapper mapper, BookingTimeValidator timeValidator)
     {
         _dbContext = dbContext;
         _mapper = mapper;
+        _timeValidator = timeValidator;
     }
 
     public async Task<Result<IReadOnlyList<RoomDto>>> GetAllRoomsAsync(CancellationToken cancellationToken = default)
@@ -60,5 +62,36 @@ public class RoomService : IRoomService
 
         var dtos = _mapper.Map<List<BookingDto>>(bookings);
         return Result<IReadOnlyList<BookingDto>>.Success(dtos);
+    }
+
+    public async Task<Result<IReadOnlyList<RoomDto>>> GetAvailableRoomsAsync(
+        DateTime startTime,
+        DateTime endTime,
+        int minCapacity = 1,
+        CancellationToken cancellationToken = default)
+    {
+        if (minCapacity < 1)
+        {
+            return Result<IReadOnlyList<RoomDto>>.Validation("Minimum capacity must be at least 1.");
+        }
+
+        var timeValidation = _timeValidator.ValidateTimeSlot(startTime, endTime);
+        if (!timeValidation.IsSuccess)
+        {
+            return Result<IReadOnlyList<RoomDto>>.Validation(timeValidation.ErrorMessage!);
+        }
+
+        var (normalizedStart, normalizedEnd) = timeValidation.Value;
+
+        var availableRooms = await _dbContext.Rooms
+            .AsNoTracking()
+            .Where(r => r.Capacity >= minCapacity &&
+                        !r.Bookings.Any(b => b.StartTime < normalizedEnd && b.EndTime > normalizedStart))
+            .OrderBy(r => r.Capacity)
+            .ThenBy(r => r.Name)
+            .ToListAsync(cancellationToken);
+
+        var dtos = _mapper.Map<List<RoomDto>>(availableRooms);
+        return Result<IReadOnlyList<RoomDto>>.Success(dtos);
     }
 }
