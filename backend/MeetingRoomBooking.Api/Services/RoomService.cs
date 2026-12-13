@@ -1,0 +1,64 @@
+using System.Globalization;
+using MapsterMapper;
+using MeetingRoomBooking.Api.Common;
+using MeetingRoomBooking.Api.Data;
+using MeetingRoomBooking.Api.DTOs;
+using Microsoft.EntityFrameworkCore;
+
+namespace MeetingRoomBooking.Api.Services;
+
+public class RoomService : IRoomService
+{
+    private readonly AppDbContext _dbContext;
+    private readonly IMapper _mapper;
+
+    public RoomService(AppDbContext dbContext, IMapper mapper)
+    {
+        _dbContext = dbContext;
+        _mapper = mapper;
+    }
+
+    public async Task<Result<IReadOnlyList<RoomDto>>> GetAllRoomsAsync(CancellationToken cancellationToken = default)
+    {
+        var rooms = await _dbContext.Rooms
+            .AsNoTracking()
+            .OrderBy(r => r.Id)
+            .ToListAsync(cancellationToken);
+
+        var dtos = _mapper.Map<List<RoomDto>>(rooms);
+        return Result<IReadOnlyList<RoomDto>>.Success(dtos);
+    }
+
+    public async Task<Result<IReadOnlyList<BookingDto>>> GetRoomBookingsAsync(
+        int roomId,
+        string? date,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(date) ||
+            !DateOnly.TryParseExact(date.Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsedDate))
+        {
+            return Result<IReadOnlyList<BookingDto>>.Validation("Query parameter 'date' is required and must use YYYY-MM-DD format.");
+        }
+
+        var roomExists = await _dbContext.Rooms
+            .AsNoTracking()
+            .AnyAsync(r => r.Id == roomId, cancellationToken);
+
+        if (!roomExists)
+        {
+            return Result<IReadOnlyList<BookingDto>>.NotFound($"Room with ID {roomId} was not found.");
+        }
+
+        var dayStart = parsedDate.ToDateTime(TimeOnly.MinValue);
+        var nextDayStart = parsedDate.AddDays(1).ToDateTime(TimeOnly.MinValue);
+
+        var bookings = await _dbContext.Bookings
+            .AsNoTracking()
+            .Where(b => b.RoomId == roomId && b.StartTime >= dayStart && b.StartTime < nextDayStart)
+            .OrderBy(b => b.StartTime)
+            .ToListAsync(cancellationToken);
+
+        var dtos = _mapper.Map<List<BookingDto>>(bookings);
+        return Result<IReadOnlyList<BookingDto>>.Success(dtos);
+    }
+}
