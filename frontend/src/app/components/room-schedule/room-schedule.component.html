@@ -103,6 +103,9 @@
         <app-booking-form
           [roomId]="roomId"
           [selectedDate]="selectedDate"
+          [prefillDate]="prefillDate"
+          [prefillStartTime]="prefillStartTime"
+          [prefillEndTime]="prefillEndTime"
           (bookingCreated)="onBookingCreated($event)"
         />
       }

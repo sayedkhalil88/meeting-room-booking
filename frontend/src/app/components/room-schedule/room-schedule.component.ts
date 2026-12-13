@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Subscription } from 'rxjs';
+import { Subscription, combineLatest } from 'rxjs';
 import { Booking } from '../../models/booking.model';
 import { Room } from '../../models/room.model';
 import { BookingService } from '../../services/booking.service';
@@ -26,6 +26,9 @@ export class RoomScheduleComponent implements OnInit, OnDestroy {
   rooms: Room[] = [];
   roomId = 0;
   selectedDate = formatLocalDate();
+  prefillDate: string | null = null;
+  prefillStartTime: string | null = null;
+  prefillEndTime: string | null = null;
 
   bookings: Booking[] = [];
   isLoadingBookings = false;
@@ -38,18 +41,34 @@ export class RoomScheduleComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.loadRooms();
 
-    this.routeSub = this.route.paramMap.subscribe((params) => {
-      const parsedId = Number(params.get('id'));
-      if (!Number.isInteger(parsedId) || parsedId <= 0) {
-        this.roomId = 0;
-        this.bookings = [];
-        this.bookingsError = 'Invalid room ID.';
-        return;
-      }
+    this.routeSub = combineLatest([this.route.paramMap, this.route.queryParamMap]).subscribe(
+      ([params, queryParams]) => {
+        const parsedId = Number(params.get('id'));
+        if (!Number.isInteger(parsedId) || parsedId <= 0) {
+          this.roomId = 0;
+          this.bookings = [];
+          this.bookingsError = 'Invalid room ID.';
+          return;
+        }
 
-      this.roomId = parsedId;
-      this.loadBookings();
-    });
+        const dateParam = queryParams.get('date');
+        const startParam = queryParams.get('startTime');
+        const endParam = queryParams.get('endTime');
+
+        if (dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam)) {
+          this.selectedDate = dateParam;
+          this.prefillDate = dateParam;
+        } else {
+          this.prefillDate = null;
+        }
+
+        this.prefillStartTime = startParam && /^\d{2}:\d{2}$/.test(startParam) ? startParam : null;
+        this.prefillEndTime = endParam && /^\d{2}:\d{2}$/.test(endParam) ? endParam : null;
+
+        this.roomId = parsedId;
+        this.loadBookings();
+      }
+    );
   }
 
   ngOnDestroy(): void {
@@ -76,6 +95,7 @@ export class RoomScheduleComponent implements OnInit, OnDestroy {
     const target = event.target as HTMLInputElement;
     if (target.value) {
       this.selectedDate = target.value;
+      this.prefillDate = null;
       this.loadBookings();
     }
   }

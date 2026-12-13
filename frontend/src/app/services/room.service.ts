@@ -25,4 +25,15 @@ export class RoomService {
       catchError((err) => throwError(() => new Error(extractApiErrorMessage(err))))
     );
   }
+
+  getAvailableRooms(startTime: string, endTime: string, minCapacity = 1): Observable<Room[]> {
+    const params = new HttpParams()
+      .set('startTime', startTime)
+      .set('endTime', endTime)
+      .set('minCapacity', String(minCapacity));
+
+    return this.http.get<Room[]>(`${this.baseUrl}/available`, { params }).pipe(
+      catchError((err) => throwError(() => new Error(extractApiErrorMessage(err))))
+    );
+  }
 }

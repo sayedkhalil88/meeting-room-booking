@@ -1,0 +1,113 @@
+<section>
+  <div class="page-header">
+    <div>
+      <h1>Find Free Rooms</h1>
+      <p class="muted">
+        Search for available rooms by time slot and seating capacity, then click a room to book it.
+      </p>
+    </div>
+  </div>
+
+  <div class="card search-card">
+    <form [formGroup]="form" (ngSubmit)="onSearch()" novalidate>
+      <div class="search-grid">
+        <div class="form-group">
+          <label for="search-date">Date</label>
+          <input id="search-date" type="date" class="form-control" formControlName="date" />
+          @if (form.get('date')?.touched && form.get('date')?.hasError('required')) {
+            <span class="field-error">Date is required.</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="search-start">Start Time</label>
+          <input id="search-start" type="time" class="form-control" formControlName="startTime" />
+          @if (form.get('startTime')?.touched && form.get('startTime')?.hasError('required')) {
+            <span class="field-error">Start time is required.</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="search-end">End Time</label>
+          <input id="search-end" type="time" class="form-control" formControlName="endTime" />
+          @if (form.get('endTime')?.touched && form.get('endTime')?.hasError('required')) {
+            <span class="field-error">End time is required.</span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label for="search-capacity">Min. Capacity</label>
+          <input
+            id="search-capacity"
+            type="number"
+            min="1"
+            step="1"
+            class="form-control"
+            formControlName="minCapacity"
+            placeholder="1"
+          />
+          @if (form.get('minCapacity')?.touched && form.get('minCapacity')?.hasError('min')) {
+            <span class="field-error">Minimum capacity must be at least 1.</span>
+          }
+        </div>
+      </div>
+
+      <p class="muted rules-note">Working hours: 08:00–20:00 (same day, up to 4 hours).</p>
+
+      @if (timeSlotError) {
+        <div class="field-error slot-error" role="alert">{{ timeSlotError }}</div>
+      }
+
+      <button type="submit" class="btn btn-primary" [disabled]="isLoading">
+        @if (isLoading) {
+          Searching...
+        } @else {
+          Search Free Rooms
+        }
+      </button>
+    </form>
+  </div>
+
+  @if (apiError) {
+    <div class="alert alert-error results-section" role="alert">{{ apiError }}</div>
+  } @else if (isLoading) {
+    <div class="loading-state results-section" role="status">Searching available rooms...</div>
+  } @else if (hasSearched && availableRooms.length === 0) {
+    <div class="empty-state results-section">
+      No rooms are available for the selected time slot and minimum capacity.
+    </div>
+  } @else if (hasSearched) {
+    <div class="results-section">
+      <h2 class="results-heading">
+        Available Rooms ({{ availableRooms.length }})
+        @if (lastSearchedSlot) {
+          <span class="muted results-slot">
+            &mdash; {{ lastSearchedSlot.date }}, {{ lastSearchedSlot.startTime }}–{{
+              lastSearchedSlot.endTime
+            }}, capacity &ge; {{ lastSearchedSlot.minCapacity }}
+          </span>
+        }
+      </h2>
+
+      <div class="rooms-grid">
+        @for (room of availableRooms; track room.id) {
+          <article class="card room-card">
+            <div class="room-card-header">
+              <h3>{{ room.name }}</h3>
+              <span class="badge">Floor {{ room.floor }}</span>
+            </div>
+
+            <p class="room-capacity">
+              Capacity: <strong>{{ room.capacity }}</strong>
+              {{ room.capacity === 1 ? 'person' : 'people' }}
+            </p>
+
+            <button type="button" class="btn btn-primary book-btn" (click)="bookRoom(room)">
+              Book This Room
+            </button>
+          </article>
+        }
+      </div>
+    </div>
+  }
+</section>

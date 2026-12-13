@@ -1,0 +1,70 @@
+.page-header p {
+  margin: 0.25rem 0 0;
+}
+
+.search-card {
+  margin-bottom: 1.25rem;
+}
+
+.search-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 0.85rem;
+}
+
+.rules-note {
+  margin: 0 0 0.85rem;
+  font-size: 0.86rem;
+}
+
+.slot-error {
+  margin-bottom: 0.85rem;
+}
+
+.results-section {
+  margin-top: 1.25rem;
+}
+
+.results-heading {
+  margin: 0 0 1rem;
+  font-size: 1.15rem;
+}
+
+.results-slot {
+  font-size: 0.92rem;
+  font-weight: 400;
+}
+
+.rooms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1rem;
+}
+
+.room-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.85rem;
+}
+
+.room-card-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.room-card-header h3 {
+  margin: 0;
+  font-size: 1.08rem;
+}
+
+.room-capacity {
+  margin: 0;
+  font-size: 0.94rem;
+}
+
+.book-btn {
+  width: 100%;
+}
